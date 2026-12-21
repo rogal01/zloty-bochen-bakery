@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Cookie, Shield, Check, X, SlidersHorizontal, ChevronRight, Lock } from "lucide-react";
+import { Cookie, Shield, Check, SlidersHorizontal, Lock } from "lucide-react";
 
 export type CookiePreferences = {
   necessary: boolean;
@@ -21,17 +21,20 @@ export default function CookieBanner() {
   });
 
   useEffect(() => {
-    // Check localStorage
-    try {
-      const saved = localStorage.getItem(COOKIE_STORAGE_KEY);
-      if (!saved) {
-        // Show after brief delay for smooth appearance
-        const timer = setTimeout(() => setIsVisible(true), 800);
-        return () => clearTimeout(timer);
+    // Check localStorage once. The state change happens inside the timer, never
+    // synchronously in the effect body, so this does not trigger the cascading
+    // re-render React warns about — and the banner still fades in after 800 ms.
+    const timer = setTimeout(() => {
+      let stored: string | null = null;
+      try {
+        stored = localStorage.getItem(COOKIE_STORAGE_KEY);
+      } catch {
+        stored = null; // storage blocked (private mode, embedded preview)
       }
-    } catch {
-      setIsVisible(true);
-    }
+      if (!stored) setIsVisible(true);
+    }, 800);
+
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {

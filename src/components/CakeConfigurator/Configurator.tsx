@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import {
   Cake,
   Calendar,
-  Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
@@ -65,7 +64,7 @@ export default function Configurator() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitMessage, setSubmitMessage] = useState("");
   const [orderSuccessData, setOrderSuccessData] = useState<{
-    orderNumber: string;
+    orderNumber: string | null;
     metrics: ReturnType<typeof calculateCakeMetrics>;
     config: CakeConfig;
   } | null>(null);
@@ -197,6 +196,15 @@ export default function Configurator() {
         throw new Error("Błąd podczas zapisywania zamówienia");
       }
 
+      // Numer zapytania musi pochodzić z bazy. Wcześniej klient losował
+      // `ROM-######` sam, więc numer widoczny dla klienta nie istniał w żadnym
+      // rekordzie i nie dało się go odnaleźć przy telefonie.
+      const saved = (await res.json().catch(() => null)) as
+        | { order?: { id?: number | string } | null }
+        | null;
+      const savedId = saved?.order?.id;
+      const orderNumber = savedId !== undefined && savedId !== null ? `ROM-${savedId}` : null;
+
       // Celebratory confetti burst
       try {
         confetti({
@@ -209,9 +217,8 @@ export default function Configurator() {
         // Fallback if canvas is not available
       }
 
-      const generatedId = `ROM-${Math.floor(100000 + Math.random() * 900000)}`;
       setOrderSuccessData({
-        orderNumber: generatedId,
+        orderNumber,
         metrics,
         config,
       });
@@ -313,10 +320,17 @@ export default function Configurator() {
                 </p>
 
                 <div className="rounded-xl border border-slate-100 bg-bakery-cream p-5 text-left mb-6 space-y-2 text-sm">
-                  <div className="flex justify-between border-b border-slate-200 pb-2">
-                    <span className="text-slate-500 font-medium">Numer zapytania:</span>
-                    <span className="font-mono font-bold text-future-dusk">{orderSuccessData.orderNumber}</span>
-                  </div>
+                  {orderSuccessData.orderNumber ? (
+                    <div className="flex justify-between border-b border-slate-200 pb-2">
+                      <span className="text-slate-500 font-medium">Numer zapytania:</span>
+                      <span className="font-mono font-bold text-future-dusk">{orderSuccessData.orderNumber}</span>
+                    </div>
+                  ) : (
+                    <div className="flex justify-between border-b border-slate-200 pb-2">
+                      <span className="text-slate-500 font-medium">Zgłoszenie:</span>
+                      <span className="font-bold text-future-dusk">przyjęte — potwierdzimy telefonicznie</span>
+                    </div>
+                  )}
                   <div className="flex justify-between border-b border-slate-200 pb-2">
                     <span className="text-slate-500 font-medium">Konfiguracja:</span>
                     <span className="font-bold text-future-dusk">{orderSuccessData.config.tiers} poz. · {orderSuccessData.metrics.weightKg.toFixed(1)} kg · {orderSuccessData.metrics.servings} porcji</span>

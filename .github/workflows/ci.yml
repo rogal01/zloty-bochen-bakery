@@ -1,0 +1,46 @@
+name: CI
+
+# This repository is a Next.js app with Prisma and API routes, so the only thing
+# worth running on every push is: does it install, typecheck, lint and build.
+# Until now nothing did — the only workflow was GitHub Pages' Jekyll build,
+# which cannot build a Next.js app at all and failed on every push.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  verify:
+    name: lint, typecheck, build
+    runs-on: ubuntu-latest
+    env:
+      # Prisma needs a URL at build time. A local SQLite file is enough: the
+      # build only needs the client to exist, not a populated database.
+      DATABASE_URL: file:./ci.db
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma client
+        run: npx prisma generate
+
+      - name: Create the schema in the throwaway database
+        run: npx prisma db push --skip-generate
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Build
+        run: npm run build

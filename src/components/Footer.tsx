@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Mail, MapPin, Phone, Globe, Share2, Cookie, ExternalLink } from "lucide-react";
+import { Mail, MapPin, Phone, Cookie, ExternalLink } from "lucide-react";
 
 export default function Footer() {
   const openCookieSettings = (e: React.MouseEvent) => {

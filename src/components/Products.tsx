@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   Clock,
   Droplets,
-  HeartHandshake,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -175,7 +174,6 @@ const PRODUCTS: ProductItem[] = [
 
 export default function Products() {
   const [activeCategory, setActiveCategory] = useState<ProductCategory>("sourdough");
-  const [selectedProduct, setSelectedProduct] = useState<ProductItem | null>(null);
 
   const filteredProducts = PRODUCTS.filter((p) => p.category === activeCategory);
 

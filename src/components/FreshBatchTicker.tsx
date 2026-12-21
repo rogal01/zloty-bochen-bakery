@@ -1,6 +1,6 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Flame, Clock, Calendar, Sparkles, ChevronRight, X, Info, Check, Bell } from "lucide-react";
+import { Flame, Clock, Calendar, ChevronRight, X, Info, Check, Bell } from "lucide-react";
 
 type BakeScheduleItem = {
   time: string;
