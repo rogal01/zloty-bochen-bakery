@@ -4,7 +4,11 @@ generator client {
 
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
+  // Reads DATABASE_URL so the database can be configured per environment
+  // (local file, temp file in CI, hosted SQLite such as Turso). With the old
+  // hardcoded "file:./dev.db" the variable was documented but ignored, which is
+  // why every hosted deployment had no way to point the app at its own database.
+  url      = env("DATABASE_URL")
 }
 
 model Location {
